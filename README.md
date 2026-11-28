@@ -100,6 +100,7 @@ Net Revenue у цьому проєкті є аналітичним показн�
 [Переглянути інтерактивний Dashboard у Tableau Public](https://public.tableau.com/views/ecommerce_customer_revenue_analytics_/Dashboard1)
 
 Dashboard містить п'ять KPI, чотири основні візуалізації та інтерактивні фільтри.
+![E-Commerce Dashboard](images/dashboard.png)
 
 **Основні KPI:**
 - Net Revenue
