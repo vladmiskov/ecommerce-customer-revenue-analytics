@@ -145,6 +145,27 @@ HAVING COUNT(*) FILTER (WHERE status = 'failed') = 1
 -- 22 замовлення мають лише невдалу спробу оплати
 -- без жодного підтвердженого платежу.
 
+-- 2.4. Multiple Captured Payments per Order
+
+-- Мета:
+-- Перевірити, чи існують замовлення з декількома
+-- підтвердженими платежами зі статусом captured.
+-- Такі дублікати можуть призвести до повторення
+-- товарних рядків після JOIN із order_items.
+
+SELECT
+    order_id,
+    COUNT(*) AS captured_payment_count
+FROM payments
+WHERE status = 'captured'
+GROUP BY order_id
+HAVING COUNT(*) > 1;
+
+-- Result: 0 records.
+-- Висновок:
+-- Замовлень із декількома captured-платежами
+-- не виявлено.
+
 -- ==================================================================
 -- 3. MISSING PAYMENT RECORDS
 -- Аналіз замовлень без платіжних записів
@@ -470,6 +491,26 @@ INNER JOIN order_items oi
     ON r.order_item_id = oi.order_item_id
 WHERE oi.discount_amount > 0;
 
+-- 6.6. Multiple Return Records per Order Item
+
+-- Мета:
+-- Перевірити, чи існують товарні позиції
+-- з декількома записами повернення.
+-- Такі дублікати можуть призвести до повторення
+-- товарних рядків після JOIN із returns.
+
+SELECT
+    order_item_id,
+    COUNT(*) AS return_record_count
+FROM returns
+GROUP BY order_item_id
+HAVING COUNT(*) > 1;
+
+-- Result: 0 records.
+-- Висновок:
+-- Товарних позицій із декількома записами
+-- повернення не виявлено.
+
 
 /*
 ====================================================================
@@ -542,7 +583,7 @@ GROUP 2 — UNCONFIRMED PAYMENT STATUS
 помилка у статусах замовлень.
 
 
-FINDING 04 — ORDERS WITHOUT ORDER ITEMS
+FINDING 05 — ORDERS WITHOUT ORDER ITEMS
 
 1 242 замовлення (1.38%) не мають записів у order_items.
 
@@ -568,7 +609,7 @@ shipped та processing підтверджену оплату
 впливати на точність окремих бізнес-метрик.
 
 
-FINDING 05 — RETURNS DATA VALIDATION
+FINDING 06 — RETURNS DATA VALIDATION
 
 Усі 12 000 записів returns мають відповідні
 товарні позиції в order_items.
@@ -627,6 +668,15 @@ ANALYTICAL DECISIONS
    враховуватиметься, що refund_amount
    не враховує знижку на товарну позицію.
 
+10. JOIN Cardinality
+
+    Перевірки не виявили повторних captured-платежів
+    на рівні order_id та повторних записів returns
+    на рівні order_item_id.
+
+    Для поточної версії датасету ці зв'язки
+    не створюють додаткового дублювання рядків.
+    
 STATUS:
 Missing Payment Records — Analysis Completed.
 Payment Status Validation — Completed.
@@ -638,36 +688,6 @@ END OF SCRIPT
 */
 
 
-select *
-from payments 
-limit 10
-
---
--- Скільки замовлень мають одночасно один failed і один captured платіж?
-
-with cte_1 as (
-select order_id, status, count(payment_id ) as payment
-from payments 
-group by order_id, status
-having count(payment_id ) = 1
-order by  order_id
-),
-cte_2 as
-(select order_id, count(payment ) as payment
-from cte_1
-group by order_id
-having count(payment ) = 2 
-)
-select count(*)
-from cte_2;
-
-select  order_id
-		,COUNT(*) FILTER (WHERE status = 'failed') as payment_failed
-		,COUNT(*) FILTER (WHERE status = 'captured') as payment_captured
-from payments 
-group by order_id
-having 	   COUNT(*) FILTER (WHERE status = 'failed') = 1
-	   and COUNT(*) FILTER (WHERE status = 'captured') =0
 
 
 
