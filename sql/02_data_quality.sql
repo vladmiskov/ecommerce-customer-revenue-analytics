@@ -381,13 +381,43 @@ ORDER BY
 
 
 
+
 -- ==================================================================
 -- 4. FINANCIAL IMPACT ASSESSMENT
 -- Оцінка вартості замовлень із невизначеною оплатою
 -- ==================================================================
 
 
--- 4.1. Order value with unconfirmed payment status
+-- 4.1. Перевірка пропусків у фінансових полях
+--
+-- Мета:
+-- Переконатися у відсутності NULL у полях,
+-- які використовуються у фінансових розрахунках.
+--
+-- NULL у виразі quantity * unit_price - discount_amount
+-- призведе до NULL-результату, який SUM() не врахує.
+--
+-- Результати попередньої перевірки:
+-- Пропусків у зазначених полях не виявлено.
+
+
+-- Перевірка полів таблиці order_items
+
+SELECT
+    COUNT(*) FILTER (WHERE quantity IS NULL) AS null_quantity,
+    COUNT(*) FILTER (WHERE unit_price IS NULL) AS null_unit_price,
+    COUNT(*) FILTER (WHERE discount_amount IS NULL) AS null_discount_amount
+FROM order_items;
+
+
+-- Перевірка поля amount таблиці payments
+
+SELECT
+    COUNT(*) FILTER (WHERE amount IS NULL) AS null_amount
+FROM payments;
+
+
+-- 4.2. Order value with unconfirmed payment status
 --
 -- Мета:
 -- Оцінити вартість замовлень зі статусами
@@ -396,10 +426,10 @@ ORDER BY
 --
 -- Загальна кількість у групі: 209 замовлень.
 --
--- Formula:
+-- Формула:
 -- Order Value = SUM(quantity * unit_price - discount_amount)
 --
--- Results:
+-- Результати:
 -- 207 замовлень із товарними позиціями.
 -- Total Order Value: 21 037.65
 --
@@ -415,6 +445,7 @@ ORDER BY
 --
 -- Припущення:
 -- discount_amount — загальна знижка на товарну позицію.
+
 
 SELECT
     COUNT(DISTINCT o.order_id) AS order_count,
