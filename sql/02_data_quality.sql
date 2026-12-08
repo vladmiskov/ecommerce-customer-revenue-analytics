@@ -27,6 +27,83 @@ IMPORTANT:
 ====================================================================
 */
 
+-- ==================================================================
+-- 0. COMPREHENSIVE DATA VALIDATION
+-- Первинні ключі, зовнішні ключі, NULL та перевірка фінального JOIN
+-- ==================================================================
+
+-- 0.1. PRIMARY KEY VALIDATION
+-- Для кожної таблиці перевіряються NULL та дублікати первинного ключа.
+-- Очікуваний результат для обох типів перевірки: issue_count = 0.
+
+SELECT 'categories.category_id' AS checked_column, 'NULL values' AS check_type,
+       COUNT(*) AS issue_count
+FROM categories WHERE category_id IS NULL
+UNION ALL
+SELECT 'categories.category_id', 'Duplicates', COUNT(*)
+FROM (SELECT category_id FROM categories GROUP BY category_id HAVING COUNT(*) > 1) x
+UNION ALL
+SELECT 'customers.customer_id', 'NULL values', COUNT(*) FROM customers WHERE customer_id IS NULL
+UNION ALL
+SELECT 'customers.customer_id', 'Duplicates', COUNT(*)
+FROM (SELECT customer_id FROM customers GROUP BY customer_id HAVING COUNT(*) > 1) x
+UNION ALL
+SELECT 'products.product_id', 'NULL values', COUNT(*) FROM products WHERE product_id IS NULL
+UNION ALL
+SELECT 'products.product_id', 'Duplicates', COUNT(*)
+FROM (SELECT product_id FROM products GROUP BY product_id HAVING COUNT(*) > 1) x
+UNION ALL
+SELECT 'orders.order_id', 'NULL values', COUNT(*) FROM orders WHERE order_id IS NULL
+UNION ALL
+SELECT 'orders.order_id', 'Duplicates', COUNT(*)
+FROM (SELECT order_id FROM orders GROUP BY order_id HAVING COUNT(*) > 1) x
+UNION ALL
+SELECT 'order_items.order_item_id', 'NULL values', COUNT(*) FROM order_items WHERE order_item_id IS NULL
+UNION ALL
+SELECT 'order_items.order_item_id', 'Duplicates', COUNT(*)
+FROM (SELECT order_item_id FROM order_items GROUP BY order_item_id HAVING COUNT(*) > 1) x
+UNION ALL
+SELECT 'payments.payment_id', 'NULL values', COUNT(*) FROM payments WHERE payment_id IS NULL
+UNION ALL
+SELECT 'payments.payment_id', 'Duplicates', COUNT(*)
+FROM (SELECT payment_id FROM payments GROUP BY payment_id HAVING COUNT(*) > 1) x
+UNION ALL
+SELECT 'returns.return_id', 'NULL values', COUNT(*) FROM returns WHERE return_id IS NULL
+UNION ALL
+SELECT 'returns.return_id', 'Duplicates', COUNT(*)
+FROM (SELECT return_id FROM returns GROUP BY return_id HAVING COUNT(*) > 1) x
+ORDER BY checked_column, check_type;
+
+
+-- 0.2. FOREIGN KEY / RELATIONSHIP VALIDATION
+-- Перевіряються всі шість зв'язків, використаних у фінальному JOIN.
+-- Очікуваний результат: issue_count = 0 для кожного зв'язку.
+
+SELECT 'orders.customer_id -> customers.customer_id' AS relationship,
+       COUNT(*) AS issue_count
+FROM orders o LEFT JOIN customers c ON o.customer_id = c.customer_id
+WHERE c.customer_id IS NULL
+UNION ALL
+SELECT 'order_items.order_id -> orders.order_id', COUNT(*)
+FROM order_items oi LEFT JOIN orders o ON oi.order_id = o.order_id
+WHERE o.order_id IS NULL
+UNION ALL
+SELECT 'order_items.product_id -> products.product_id', COUNT(*)
+FROM order_items oi LEFT JOIN products p ON oi.product_id = p.product_id
+WHERE p.product_id IS NULL
+UNION ALL
+SELECT 'products.category_id -> categories.category_id', COUNT(*)
+FROM products p LEFT JOIN categories c ON p.category_id = c.category_id
+WHERE c.category_id IS NULL
+UNION ALL
+SELECT 'payments.order_id -> orders.order_id', COUNT(*)
+FROM payments p LEFT JOIN orders o ON p.order_id = o.order_id
+WHERE o.order_id IS NULL
+UNION ALL
+SELECT 'returns.order_item_id -> order_items.order_item_id', COUNT(*)
+FROM returns r LEFT JOIN order_items oi ON r.order_item_id = oi.order_item_id
+WHERE oi.order_item_id IS NULL;
+
 
 -- ==================================================================
 -- 1. REFERENTIAL INTEGRITY
