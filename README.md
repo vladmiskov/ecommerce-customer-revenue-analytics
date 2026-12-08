@@ -18,9 +18,11 @@
 
 ## Dataset
 
-- **Джерело:** Synthetic E-Commerce Dataset.
+- **Джерело:** [SQLShed — Ecommerce Orders SQL Practice Dataset](https://sqlshed.com/practice-datasets/ecommerce-orders/).
 - **Період:** 01.01.2023 – 31.12.2025.
 - **Тип даних:** синтетичний датасет, що моделює процеси e-commerce бізнесу.
+
+**Завантажити датасет:** [E-Commerce Dataset (Google Drive)](https://drive.google.com/file/d/1jQCfSVS9f8jz0KgoTazZAJmDWpJVrfJy/view?usp=sharing)
 
 Датасет містить сім таблиць:
 
