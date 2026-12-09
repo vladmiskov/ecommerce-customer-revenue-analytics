@@ -95,9 +95,7 @@
 
 Net Revenue у цьому проєкті є аналітичним показником на основі підтверджених платежів і повернень, а не офіційним бухгалтерським доходом.
 
-### Average Order Value (AOV)
-
-**Правило розрахунку:**
+**Правило розрахунку Average Order Value (AOV)**
 
 `AOV = Total Captured Amount / COUNT(DISTINCT order_id)`
 
