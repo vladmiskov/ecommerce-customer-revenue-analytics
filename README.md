@@ -120,7 +120,7 @@ Dashboard містить п'ять KPI, чотири основні візуал
 - AOV
 - Active Customers
 - Net Revenue per Active Customer
-- Refund Rate
+- Return Order Rate
 
 **Візуалізації:**
 - Monthly Net Revenue Trend — динаміка доходу в часі.
